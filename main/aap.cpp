@@ -135,7 +135,7 @@ static void tls_err(const char *what, int ret) {
 static bool tls_init(void) {
     mbedtls_entropy_init(&s_entropy);
     mbedtls_ctr_drbg_init(&s_drbg);
-    int ret = mbedtls_ctr_drbg_seed(&s_drbg, mbedtls_entropy_func, &s_entropy, (const unsigned char *)"mininav", 7);
+    int ret = mbedtls_ctr_drbg_seed(&s_drbg, mbedtls_entropy_func, &s_entropy, (const unsigned char *)"mavinav", 7);
     if (ret) { tls_err("drbg seed", ret); return false; }
     mbedtls_ssl_config_init(&s_conf);
     mbedtls_x509_crt_init(&s_crt);
@@ -423,10 +423,10 @@ static void add_audio_sink(pb_w *w, int ch, int stream_type, int rate, int chann
 // car; mic requests are declined (no mic on this board, the phone's own mic is not used).
 // The phone keeps the type it first stored for a vehicle id, hence a fresh id per type.
 #if CONFIG_AAM_MOTORCYCLE
-#define VEHICLE_ID "MININAV0002-moto"
+#define VEHICLE_ID "MAVINAV0002-moto"
 #define VEHICLE_TYPE 3
 #else
-#define VEHICLE_ID "MININAV0003"
+#define VEHICLE_ID "MAVINAV0003"
 #define VEHICLE_TYPE 1
 #endif
 
@@ -500,22 +500,22 @@ static void send_service_discovery_response(void) {
     pb_init(&z, c, sizeof c); pb_varint(&z, 1, CH_NAVIGATION); pb_msg(&z, 8, &x);
     pb_msg(&w, 1, &z);
 
-    pb_string(&w, 2, "MiniNav");          // make
+    pb_string(&w, 2, "MaviNav");          // make
     pb_string(&w, 3, "ESP32-S3");         // model
     pb_string(&w, 4, "2026");             // year
     pb_string(&w, 5, VEHICLE_ID);
     pb_varint(&w, 6, CONFIG_AAM_RIGHT_HAND_DRIVE ? 1 : 0);
     pb_string(&w, 7, "DIY");              // head unit make
-    pb_string(&w, 8, "MiniNav 2.8");      // head unit model
+    pb_string(&w, 8, "MaviNav 2.8");      // head unit model
     pb_string(&w, 9, "1");                // sw build
     pb_string(&w, 10, "1.0");             // sw version
     pb_bool(&w, 11, false);               // can play native media during VR
     pb_bool(&w, 12, false);               // keep the projected clock
     pb_varint(&w, 13, 0x06);              // hide phone signal + battery on the small screen
-    pb_string(&w, 14, "MiniNav");
+    pb_string(&w, 14, "MaviNav");
     pb_init(&x, a, sizeof a);
-    pb_string(&x, 1, "MiniNav"); pb_string(&x, 2, "ESP32-S3"); pb_string(&x, 3, "2026");
-    pb_string(&x, 4, VEHICLE_ID); pb_string(&x, 5, "DIY"); pb_string(&x, 6, "MiniNav 2.8");
+    pb_string(&x, 1, "MaviNav"); pb_string(&x, 2, "ESP32-S3"); pb_string(&x, 3, "2026");
+    pb_string(&x, 4, VEHICLE_ID); pb_string(&x, 5, "DIY"); pb_string(&x, 6, "MaviNav 2.8");
     pb_string(&x, 7, "1"); pb_string(&x, 8, "1.0");
     pb_varint(&x, 9, VEHICLE_TYPE);  // see VEHICLE_ID
     pb_msg(&w, 17, &x);

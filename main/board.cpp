@@ -185,7 +185,7 @@ static void smooth_arc(LGFX_Sprite &s, int cx, int cy, float r, float th, float 
 static LGFX_Sprite s_ui(&lcd);
 static uint16_t *s_ui_buf;
 
-static void text_mininav(LGFX_Sprite &s, const uint8_t *font, int x, int y, uint32_t mini, uint32_t nav, bool center) {
+static void text_mavinav(LGFX_Sprite &s, const uint8_t *font, int x, int y, uint32_t mini, uint32_t nav, bool center) {
     s.loadFont(font);
     s.setTextDatum(lgfx::baseline_left);
     int wm = s.textWidth("Mini"), wn = s.textWidth("Nav");
@@ -214,7 +214,7 @@ static void render_status(void) {
     const palette &p = pal();
     LGFX_Sprite &s = s_ui;
     fill_gradient(s_ui_buf, p.bg0, p.bg1);
-    text_mininav(s, FONT_HEAD, 18, 28, p.text, p.accent, false);
+    text_mavinav(s, FONT_HEAD, 18, 28, p.text, p.accent, false);
 
     s.fillSmoothRoundRect(12, 38, 296, 130, 18, c888(p.card));
 
@@ -382,7 +382,7 @@ static void push_frame(const uint16_t *fb, bool yield = true) {
 
 // ---- boot animation -------------------------------------------------------------------------
 // ~2.7 s while WiFi and the phone link come up on the other core, so it adds no boot time:
-// a route glides in, a map pin drops onto its end with a soft ripple, "MiniNav" fades in, then
+// a route glides in, a map pin drops onto its end with a soft ripple, "MaviNav" fades in, then
 // everything crossfades into the status screen. Drawn into spare PSRAM frames.
 static void blend_frames(uint16_t *dst, const uint16_t *a, const uint16_t *b, int alpha) {
     for (int i = 0; i < LCD_W * LCD_H; i++) dst[i] = blend565s(a[i], b[i], alpha);
@@ -453,7 +453,7 @@ static void boot_animation(void) {
             frm.fillSmoothCircle(PIN_X, cy, 6, c888(0xFFFFFF));
         }
 
-        // 4) "MiniNav" fades and rises in (1000-1700 ms)
+        // 4) "MaviNav" fades and rises in (1000-1700 ms)
         float tt = ease_out_cubic(clamp01((ms - 1000) / 700));
         if (tt > 0) {
             uint32_t under = mix888(p.bg0, p.bg1, 0.7f);

@@ -1,12 +1,12 @@
-menu "MiniNav (Android Auto minimap)"
+menu "MaviNav (Android Auto minimap)"
 
     config AAM_AP_SSID
         string "WiFi access point name"
-        default "MiniNav"
+        default "MaviNav"
 
     config AAM_AP_PASSWORD
         string "WiFi access point password (8+ characters)"
-        default "mininav123"
+        default "mavinav123"
 
     config AAM_AP_CHANNEL
         int "WiFi channel"
@@ -15,11 +15,11 @@ menu "MiniNav (Android Auto minimap)"
 
     config AAM_HOTSPOT_SSID
         string "Phone hotspot name the board joins (alternative to the access point)"
-        default "MiniNavHotspot"
+        default "MaviNavHotspot"
 
     config AAM_HOTSPOT_PASSWORD
         string "Phone hotspot password"
-        default "mininav123"
+        default "mavinav123"
 
     config AAM_PHONE_PORT
         int "Phone headunit server TCP port"

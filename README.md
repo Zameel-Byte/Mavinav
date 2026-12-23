@@ -1,19 +1,19 @@
-# MiniNav
+# MaviNav
 
-A tiny Android Auto screen for your bike or car. MiniNav runs on the Waveshare ESP32-S3 2.8"
+A tiny Android Auto screen for your bike or car. MaviNav runs on the Waveshare ESP32-S3 2.8"
 touch display, connects to your phone over WiFi and shows Google Maps from Android Auto.
 No app on the phone, no Bluetooth, no extra hardware.
 
-**Step-by-step guide with diagrams: https://mininavdevice.github.io/MiniNav/**
+**Step-by-step guide with diagrams: https://mavinavdevice.github.io/MaviNav/**
 (hardware, one-click flashing, phone setup, connecting, riding, printing the case, troubleshooting).
 Building from source has its own page: [docs/build-from-source.html](docs/build-from-source.html).
 
 ## How it works
 
 Android Auto runs on the phone: the phone draws the Maps screen and streams it as video to a car's
-screen (the head unit), which only displays it. MiniNav plays the part of that car screen. Android
+screen (the head unit), which only displays it. MaviNav plays the part of that car screen. Android
 Auto has a hidden developer option, **Start headunit server**, that lets a head unit connect to the
-phone over WiFi (TCP 5277); MiniNav connects, completes the Android Auto handshake (TLS), receives the
+phone over WiFi (TCP 5277); MaviNav connects, completes the Android Auto handshake (TLS), receives the
 H.264 map video and decodes it on the ESP32-S3.
 
 - Joins your phone's hotspot (recommended, the phone keeps its mobile data) or runs its own WiFi.
@@ -34,9 +34,9 @@ H.264 map video and decodes it on the ESP32-S3.
 
 ## Flash (easy way)
 
-Open the install guide in Chrome or Edge, either online at **https://mininavdevice.github.io/MiniNav/**
-or `docs/index.html` from a clone, plug the board in and click **Install MiniNav**. Nothing to install. The firmware file is
-`docs/flash/MiniNav.bin` (one image for address **0x0**, not the 0x1000 some flashers default to) if you prefer another flasher.
+Open the install guide in Chrome or Edge, either online at **https://mavinavdevice.github.io/MaviNav/**
+or `docs/index.html` from a clone, plug the board in and click **Install MaviNav**. Nothing to install. The firmware file is
+`docs/flash/MaviNav.bin` (one image for address **0x0**, not the 0x1000 some flashers default to) if you prefer another flasher.
 
 ## Build from source
 
@@ -45,8 +45,8 @@ Only needed to change WiFi names and passwords or other options.
 Needs [ESP-IDF v5.4.2](https://docs.espressif.com/projects/esp-idf/en/v5.4.2/esp32s3/get-started/).
 
 ```sh
-git clone https://github.com/MiniNavDevice/MiniNav.git
-cd MiniNav
+git clone https://github.com/MaviNavDevice/MaviNav.git
+cd MaviNav
 tools/fetch_lovyangfx.sh            # display library, once
 source ~/esp/esp-idf/export.sh
 idf.py build
@@ -56,17 +56,17 @@ idf.py -p <port> -b 921600 flash    # e.g. /dev/cu.usbmodem101, /dev/ttyACM0, CO
 If flashing can't connect: hold BOOT, tap RESET, release BOOT, then flash again.
 
 After changing the code, `python3 tools/make_web_firmware.py` refreshes the files the guide's Install
-button flashes (`docs/flash/MiniNav.bin` and `MiniNav.bin.js`).
+button flashes (`docs/flash/MaviNav.bin` and `MaviNav.bin.js`).
 
 ## Phone setup (once)
 
 1. Android Auto settings: tap **Version** 10 times to unlock developer settings.
 2. Three-dot menu → **Start headunit server**.
 3. Android Auto battery usage → **Unrestricted**.
-4. Hotspot: name **MiniNavHotspot**, password **mininav123**, 2.4 GHz.
-   (Or join the board's own WiFi **MiniNav**, password **mininav123**.)
+4. Hotspot: name **MaviNavHotspot**, password **mavinav123**, 2.4 GHz.
+   (Or join the board's own WiFi **MaviNav**, password **mavinav123**.)
 
-Change names and passwords with `idf.py menuconfig` → *MiniNav (Android Auto minimap)*.
+Change names and passwords with `idf.py menuconfig` → *MaviNav (Android Auto minimap)*.
 
 ## Controls
 
@@ -81,8 +81,8 @@ Change names and passwords with `idf.py menuconfig` → *MiniNav (Android Auto m
 
 | Option | Default |
 |---|---|
-| Access point name / password / channel | MiniNav / mininav123 / 6 |
-| Phone hotspot name / password | MiniNavHotspot / mininav123 |
+| Access point name / password / channel | MaviNav / mavinav123 / 6 |
+| Phone hotspot name / password | MaviNavHotspot / mavinav123 |
 | Video density (bigger labels when higher) | 200 dpi |
 | Hide Android Auto's app bar | on |
 | Right-hand drive | on |
@@ -112,6 +112,6 @@ docs/               the guide website (GitHub Pages): web flasher (flash/), case
   `main/aap_cert.h` is its published reference head-unit certificate.
 - Display: [LovyanGFX](https://github.com/lovyan03/LovyanGFX). Decoder: Espressif `esp_h264`.
 - UI font: Nunito (SIL Open Font License, `tools/fonts/OFL.txt`).
-- MiniNav is licensed under the GNU AGPL-3.0 (`LICENSE`).
+- MaviNav is licensed under the GNU AGPL-3.0 (`LICENSE`).
 
 Not affiliated with Google. Android Auto is a trademark of Google LLC.

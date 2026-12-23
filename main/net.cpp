@@ -1,7 +1,7 @@
 // Two ways to meet the phone, both always on:
-//  - Access point "MiniNav": the phone joins it; the address DHCP hands the phone is where its
+//  - Access point "MaviNav": the phone joins it; the address DHCP hands the phone is where its
 //    Android Auto headunit server listens. Some phones (Samsung) then lose mobile internet.
-//  - Phone hotspot: the board joins the phone's hotspot "MiniNavHotspot" as a station and talks
+//  - Phone hotspot: the board joins the phone's hotspot "MaviNavHotspot" as a station and talks
 //    to the headunit server at the hotspot's gateway address. The phone keeps its internet.
 // The hotspot wins when both are up.
 #include <string.h>

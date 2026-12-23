@@ -1,4 +1,4 @@
-// MiniNav: Waveshare ESP32-S3 2.8" board as a WiFi Android Auto head unit that shows the
+// MaviNav: Waveshare ESP32-S3 2.8" board as a WiFi Android Auto head unit that shows the
 // Google Maps projection. See README.md for the phone setup.
 #include <stdio.h>
 #include <stdarg.h>
@@ -41,7 +41,7 @@ void app_set_error(const char *fmt, ...) {
 
 static void save_prefs(void) {
     nvs_handle_t h;
-    if (nvs_open("mininav", NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_open("mavinav", NVS_READWRITE, &h) != ESP_OK) return;
     nvs_set_u8(h, "night", g_app.night);
     nvs_set_u8(h, "touch", g_app.touch_enabled);
     nvs_set_u8(h, "full", g_app.full_screen);
@@ -134,7 +134,7 @@ extern "C" void app_main(void) {
     }
     g_app.full_screen = true;   // defaults; saved settings override
     nvs_handle_t h;
-    if (nvs_open("mininav", NVS_READONLY, &h) == ESP_OK) {
+    if (nvs_open("mavinav", NVS_READONLY, &h) == ESP_OK) {
         uint8_t v = 0;
         if (nvs_get_u8(h, "night", &v) == ESP_OK) g_app.night = v;
         if (nvs_get_u8(h, "touch", &v) == ESP_OK) g_app.touch_enabled = v;
@@ -142,7 +142,7 @@ extern "C" void app_main(void) {
         nvs_close(h);
     }
     g_app.rotation = 1;
-    ESP_LOGI(TAG, "MiniNav starting, free PSRAM %u KB", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) >> 10));
+    ESP_LOGI(TAG, "MaviNav starting, free PSRAM %u KB", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) >> 10));
 
     usb_serial_jtag_driver_config_t uj = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
 #if CONFIG_AAM_SERIAL_TRANSPORT

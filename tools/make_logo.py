@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders the MiniNav logo (the boot animation's last frame) as PNGs into docs/:
+"""Renders the MaviNav logo (the boot animation's last frame) as PNGs into docs/:
 logo-day.png, logo-night.png (1280x960, boot-screen background) and logo-transparent.png."""
 import math, os
 from PIL import Image, ImageDraw, ImageFont

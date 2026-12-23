@@ -15,8 +15,8 @@ ASCII = "".join(chr(c) for c in range(0x20, 0x7F))
 
 # name, pixel size, weight (200-1000), characters
 FONTS = [
-    ("FONT_HERO", 34, 800, " MiniNav"),          # boot animation title
-    ("FONT_HEAD", 22, 800, " MiniNav"),          # status screen header
+    ("FONT_HERO", 34, 800, " MaviNav"),          # boot animation title
+    ("FONT_HEAD", 22, 800, " MaviNav"),          # status screen header
     ("FONT_TITLE", 18, 750, ASCII),              # status step title, ring number
     ("FONT_BODY", 13, 600, ASCII),               # detail lines, error pill
     ("FONT_SMALL", 11, 650, ASCII + "·×"),  # bottom hint

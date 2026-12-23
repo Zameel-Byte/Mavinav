@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MiniNav install guide</title>
+<title>MaviNav install guide</title>
 <style>
   :root {
     --bg: #F4F7FB; --bg2: #E8EFF8; --card: #FFFFFF; --text: #23304A; --muted: #66738A; --line: #DCE4F0;
@@ -125,13 +125,13 @@
 </head>
 <body>
 <div class="wrap">
-<a class="gh" href="https://github.com/MiniNavDevice/MiniNav" target="_blank" rel="noopener" aria-label="MiniNav on GitHub">
+<a class="gh" href="https://github.com/MaviNavDevice/MaviNav" target="_blank" rel="noopener" aria-label="MaviNav on GitHub">
   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
   View on GitHub
 </a>
 
 <header>
-  <svg viewBox="0 0 320 170" role="img" aria-label="MiniNav logo">
+  <svg viewBox="0 0 320 170" role="img" aria-label="MaviNav logo">
     <path d="M -10 175 C 40 95, 110 50, 160 50" fill="none" class="s-accent-st" stroke-width="7" stroke-linecap="round"/>
     <path d="M160 52 L146 28 A17 17 0 1 1 174 28 Z" class="s-pin"/>
     <circle cx="160" cy="22" r="6" fill="#fff"/>
@@ -178,15 +178,15 @@
       <rect x="552" y="82" width="166" height="116" rx="6" class="s-soft"/>
       <path d="M560 185 C 590 150, 620 130, 650 125" fill="none" class="s-accent-st" stroke-width="5" stroke-linecap="round"/>
       <path d="M650 127 l-7 -12 a9 9 0 1 1 14 0 z" class="s-pin"/>
-      <text x="635" y="250" text-anchor="middle" class="s-text" font-size="15" font-weight="700">MiniNav board</text>
+      <text x="635" y="250" text-anchor="middle" class="s-text" font-size="15" font-weight="700">MaviNav board</text>
       <text x="635" y="60" text-anchor="middle" class="s-muted" font-size="12">decodes the map video itself</text>
     </svg>
     <figcaption>The phone runs Android Auto and Maps as usual and streams the map to the board, ~11 frames per second.</figcaption>
   </figure>
   <p>Android Auto always runs on the phone: the phone draws the Maps screen and streams it as video to a car's
-    screen (the <b>head unit</b>), which only displays it and sends back touches. MiniNav plays the part of that car
+    screen (the <b>head unit</b>), which only displays it and sends back touches. MaviNav plays the part of that car
     screen. Android Auto has a hidden developer option, <b>Start headunit server</b>, that lets a head unit connect
-    to the phone over WiFi; MiniNav connects to it, completes the Android Auto handshake (TLS), receives the H.264
+    to the phone over WiFi; MaviNav connects to it, completes the Android Auto handshake (TLS), receives the H.264
     video of the Maps screen and decodes it on the ESP32-S3.</p>
 </section>
 
@@ -220,7 +220,7 @@
       <text x="80" y="135" text-anchor="middle" class="s-muted" font-size="12">button positions vary</text>
       <text x="80" y="151" text-anchor="middle" class="s-muted" font-size="12">by board revision</text>
     </svg>
-    <figcaption>BOOT is the only button MiniNav uses on the road (see <a href="#drive">Ride or drive</a>).</figcaption>
+    <figcaption>BOOT is the only button MaviNav uses on the road (see <a href="#drive">Ride or drive</a>).</figcaption>
   </figure>
 </section>
 
@@ -233,10 +233,10 @@
   <ol class="steps">
     <li>Use <b>Chrome</b> or <b>Edge</b> on a computer (they can talk to USB devices; Safari and Firefox can't).</li>
     <li>Plug the board into the computer with a USB-C <b>data</b> cable.</li>
-    <li>Click <b>Install MiniNav</b> and pick the board's port (named like <code>USB JTAG/serial debug unit</code>, <code>usbmodem</code> or <code>COM5</code>).
+    <li>Click <b>Install MaviNav</b> and pick the board's port (named like <code>USB JTAG/serial debug unit</code>, <code>usbmodem</code> or <code>COM5</code>).
       The page erases what's needed, writes the firmware at the right address and checks it.
       <div class="install">
-        <button type="button" class="install-btn" id="fw-install">Install MiniNav</button>
+        <button type="button" class="install-btn" id="fw-install">Install MaviNav</button>
         <div class="fw-bar" hidden><div></div></div>
         <p class="fw-status sub" id="fw-status"></p>
         <details class="fw-log" hidden><summary>Details</summary><pre><code id="fw-log"></code></pre></details>
@@ -245,15 +245,15 @@
   </ol>
   <div class="tip"><b>If the port doesn't show up or flashing can't connect</b>Use a data cable (some only charge). Hold <kbd>BOOT</kbd>, tap <kbd>RESET</kbd>, release <kbd>BOOT</kbd>, then click Install again.
     After flashing in this mode, tap <kbd>RESET</kbd> once.</div>
-  <div class="note"><b>Default WiFi names</b>This firmware uses hotspot <code>MiniNavHotspot</code>, board WiFi <code>MiniNav</code>, password <code>mininav123</code> for both, and right-hand drive.
+  <div class="note"><b>Default WiFi names</b>This firmware uses hotspot <code>MaviNavHotspot</code>, board WiFi <code>MaviNav</code>, password <code>mavinav123</code> for both, and right-hand drive.
     To change them, <a href="build-from-source.html">build from source</a> instead.</div>
   <details>
     <summary>Flash the file by hand instead</summary>
     <ol class="steps">
-      <li>Download <a href="flash/MiniNav.bin" download>MiniNav.bin</a>.</li>
+      <li>Download <a href="flash/MaviNav.bin" download>MaviNav.bin</a>.</li>
       <li>Open <a href="https://espressif.github.io/esptool-js/">espressif.github.io/esptool-js</a> in Chrome or Edge.</li>
       <li>Click <b>Connect</b> and pick the board's port. The file picker only appears after this.</li>
-      <li>Change <b>Flash Address</b> from the default <code>0x1000</code> to <b><code>0x0</code></b> (the ESP32-S3 starts at 0; at 0x1000 the screen stays black), choose <code>MiniNav.bin</code>, then click <b>Program</b>.</li>
+      <li>Change <b>Flash Address</b> from the default <code>0x1000</code> to <b><code>0x0</code></b> (the ESP32-S3 starts at 0; at 0x1000 the screen stays black), choose <code>MaviNav.bin</code>, then click <b>Program</b>.</li>
       <li>Tap <kbd>RESET</kbd> when it finishes.</li>
     </ol>
   </details>
@@ -324,7 +324,7 @@
       <text x="460" y="140" text-anchor="middle" class="s-text" font-size="12" font-weight="700">phone</text>
       <rect x="630" y="95" width="100" height="80" rx="12" class="s-dark"/>
       <text x="680" y="135" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">board</text>
-      <text x="680" y="152" text-anchor="middle" fill="#9AA7BF" font-size="11">"MiniNav"</text>
+      <text x="680" y="152" text-anchor="middle" fill="#9AA7BF" font-size="11">"MaviNav"</text>
       <path d="M510 135 h 110" class="s-accent-st" stroke-width="3" stroke-dasharray="6 6"/>
       <text x="565" y="125" text-anchor="middle" class="s-muted" font-size="11">phone joins</text>
       <text x="570" y="218" text-anchor="middle" class="s-muted" font-size="12">some phones then lose internet</text>
@@ -337,16 +337,16 @@
   <div class="tabpanel on" data-panel="hotspot">
     <ol class="steps">
       <li>On the phone: <b>Settings → Connections → Mobile Hotspot</b> (names vary by brand).</li>
-      <li>Name it <code>MiniNavHotspot</code>, password <code>mininav123</code> (or what you set in menuconfig), band <b>2.4&nbsp;GHz</b>.</li>
-      <li>Turn the hotspot on. If the phone ever joined <code>MiniNav</code>, tap it in the WiFi list → <b>Forget</b>.</li>
+      <li>Name it <code>MaviNavHotspot</code>, password <code>mavinav123</code> (or what you set in menuconfig), band <b>2.4&nbsp;GHz</b>.</li>
+      <li>Turn the hotspot on. If the phone ever joined <code>MaviNav</code>, tap it in the WiFi list → <b>Forget</b>.</li>
       <li>Power the board. Within ~10&nbsp;s it joins the hotspot and finds Android Auto.</li>
     </ol>
   </div>
   <div class="tabpanel" data-panel="ap">
     <ol class="steps">
-      <li>Power the board, then on the phone join WiFi <code>MiniNav</code>, password <code>mininav123</code>, and allow auto-reconnect.</li>
+      <li>Power the board, then on the phone join WiFi <code>MaviNav</code>, password <code>mavinav123</code>, and allow auto-reconnect.</li>
       <li>When the phone says the network has no internet, choose to <b>stay connected</b>.</li>
-      <li>Turn off "WiFi assistant" / "Switch to mobile data" if the phone keeps leaving <code>MiniNav</code>.</li>
+      <li>Turn off "WiFi assistant" / "Switch to mobile data" if the phone keeps leaving <code>MaviNav</code>.</li>
     </ol>
     <div class="warn"><b>Heads up</b>Some phones (seen on Samsung) stop using mobile data while joined to a WiFi without internet, so
       Maps can't search. If that happens, use mode A.</div>
@@ -379,7 +379,7 @@
   </figure>
   <table>
     <tr><th>Step</th><th>Screen says</th><th>What to do</th></tr>
-    <tr><td>1/6</td><td>Waiting for phone</td><td>Turn on the hotspot (A) or join <code>MiniNav</code> (B)</td></tr>
+    <tr><td>1/6</td><td>Waiting for phone</td><td>Turn on the hotspot (A) or join <code>MaviNav</code> (B)</td></tr>
     <tr><td>2/6</td><td>Phone found</td><td>Make sure <b>Start headunit server</b> is running</td></tr>
     <tr><td>3–5/6</td><td>Connecting · Checking version · Securing link</td><td>Nothing, takes a second or two</td></tr>
     <tr><td>6/6</td><td>Starting Auto</td><td>First time only: unlock the phone and accept any Android Auto prompt</td></tr>
@@ -415,13 +415,13 @@
 <!-- ========================================================================================= -->
 <section id="case">
   <h2><span class="n">6</span>Print the case</h2>
-  <p class="sub">Two parts, in <a href="https://github.com/MiniNavDevice/MiniNav/tree/main/docs/case"><code>docs/case/</code></a>. The back panel has slits for a strap, so you can tie it to handlebars or a mount.</p>
+  <p class="sub">Two parts, in <a href="https://github.com/MaviNavDevice/MaviNav/tree/main/docs/case"><code>docs/case/</code></a>. The back panel has slits for a strap, so you can tie it to handlebars or a mount.</p>
   <div class="tip"><b>No 3D printer?</b>Upload both STL files to a printing service such as
     <a href="https://robu.in/product/3d-printing-service1/" target="_blank" rel="noopener">Robu.in's 3D printing service</a>; the case costs about ₹100–200. Ask for PETG.</div>
   <table>
     <tr><th>File</th><th>Part</th><th>Print orientation</th></tr>
-    <tr><td><code>MiniNav-Frame-with-button.stl</code></td><td>Front frame with strap pockets and a flexible BOOT button</td><td>Back side down</td></tr>
-    <tr><td><code>MiniNav-back-panel-with-strap-slits.stl</code></td><td>Back panel with two strap slits</td><td>Outer face down</td></tr>
+    <tr><td><code>MaviNav-Frame-with-button.stl</code></td><td>Front frame with strap pockets and a flexible BOOT button</td><td>Back side down</td></tr>
+    <tr><td><code>MaviNav-back-panel-with-strap-slits.stl</code></td><td>Back panel with two strap slits</td><td>Outer face down</td></tr>
   </table>
   <ol class="steps">
     <li>Open both STL files in your slicer (PrusaSlicer, Bambu Studio, Cura…).</li>
@@ -438,10 +438,10 @@
     <tr><th>Symptom</th><th>Fix</th></tr>
     <tr><td>Stuck at <b>Checking version</b> / "Phone stuck"</td><td>The phone's headunit server is stuck on an old session (happens after the board loses power mid-drive). Android Auto ⋮ → <b>Stop headunit server</b>, then <b>Start headunit server</b>.</td></tr>
     <tr><td>"Port 5277 refused"</td><td>The headunit server isn't running: ⋮ → Start headunit server. Reboot the phone if it persists.</td></tr>
-    <tr><td>Stays at <b>Waiting for phone</b></td><td>Hotspot on, 2.4&nbsp;GHz, correct name and password? In mode B, is the phone joined to <code>MiniNav</code>?</td></tr>
-    <tr><td>Phone has no internet on <code>MiniNav</code></td><td>Use the phone hotspot (mode A).</td></tr>
+    <tr><td>Stays at <b>Waiting for phone</b></td><td>Hotspot on, 2.4&nbsp;GHz, correct name and password? In mode B, is the phone joined to <code>MaviNav</code>?</td></tr>
+    <tr><td>Phone has no internet on <code>MaviNav</code></td><td>Use the phone hotspot (mode A).</td></tr>
     <tr><td>Map stops when the phone locks</td><td>Android Auto battery usage → <b>Unrestricted</b>.</td></tr>
-    <tr><td>Flashed, but the screen stays black</td><td>Flashed by hand at the wrong address: flash <code>MiniNav.bin</code> again at <code>0x0</code>, not 0x1000, then tap RESET.</td></tr>
+    <tr><td>Flashed, but the screen stays black</td><td>Flashed by hand at the wrong address: flash <code>MaviNav.bin</code> again at <code>0x0</code>, not 0x1000, then tap RESET.</td></tr>
     <tr><td>Flashing fails</td><td>Use Chrome or Edge and a data cable; hold BOOT, tap RESET, release BOOT, flash again.</td></tr>
   </table>
 </section>
@@ -470,8 +470,8 @@
   });
 </script>
 <script type="module">
-// Install button: flashes docs/flash/MiniNav.bin at 0x0 with Espressif's esptool-js over Web Serial.
-// The image comes from flash/MiniNav.bin.js (a <script>, so it also loads when this page is opened
+// Install button: flashes docs/flash/MaviNav.bin at 0x0 with Espressif's esptool-js over Web Serial.
+// The image comes from flash/MaviNav.bin.js (a <script>, so it also loads when this page is opened
 // from a local clone, where fetch() is blocked).
 const btn = document.getElementById('fw-install');
 const statusEl = document.getElementById('fw-status');
@@ -484,12 +484,12 @@ if (!('serial' in navigator)) {
   say('This browser can\'t flash boards. Open this page in Chrome or Edge on a computer.', 'err');
 }
 function loadFirmware() {
-  if (window.MININAV_FIRMWARE) return Promise.resolve(window.MININAV_FIRMWARE);
+  if (window.MAVINAV_FIRMWARE) return Promise.resolve(window.MAVINAV_FIRMWARE);
   return new Promise((ok, fail) => {
     const s = document.createElement('script');
-    s.src = 'flash/MiniNav.bin.js';
-    s.onload = () => ok(window.MININAV_FIRMWARE);
-    s.onerror = () => fail(new Error('Could not load flash/MiniNav.bin.js next to this page.'));
+    s.src = 'flash/MaviNav.bin.js';
+    s.onload = () => ok(window.MAVINAV_FIRMWARE);
+    s.onerror = () => fail(new Error('Could not load flash/MaviNav.bin.js next to this page.'));
     document.head.appendChild(s);
   });
 }
@@ -509,14 +509,14 @@ btn.addEventListener('click', async () => {
     const terminal = { clean() { logEl.textContent = ''; }, writeLine: t => log(t + '\n'), write: log };
     const loader = new ESPLoader({ transport, baudrate: 921600, romBaudrate: 115200, terminal });
     const chip = await loader.main();
-    if (!/ESP32-S3/.test(chip)) throw new Error('This is a ' + chip + ', MiniNav needs the ESP32-S3 board.');
-    say('Writing MiniNav (about a minute)…');
+    if (!/ESP32-S3/.test(chip)) throw new Error('This is a ' + chip + ', MaviNav needs the ESP32-S3 board.');
+    say('Writing MaviNav (about a minute)…');
     await loader.writeFlash({
       fileArray: [{ data: bin, address: 0x0 }],
       flashMode: 'keep', flashFreq: 'keep', flashSize: 'keep', eraseAll: false, compress: true,
       reportProgress: (i, written, total) => {
         const pct = Math.round(written / total * 100);
-        fill.style.width = pct + '%'; say('Writing MiniNav… ' + pct + '%');
+        fill.style.width = pct + '%'; say('Writing MaviNav… ' + pct + '%');
       },
     });
     say('Restarting the board…');
