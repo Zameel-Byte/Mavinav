@@ -13,13 +13,21 @@ dependencies:
     - esp32s31
     - esp32p4
     version: 1.4.1
+  espressif/qrcode:
+    component_hash: 31e70991ce22f28d73a4386417fc9c0993f61e1aab1832474fd9e3db8da9dcbd
+    dependencies: []
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 0.2.0
   idf:
     source:
       type: idf
     version: 5.4.2
 direct_dependencies:
 - espressif/esp_h264
+- espressif/qrcode
 - idf
-manifest_hash: 84d9555c6ba33b86940e4ac30b0eaf020a6f83fc3902fd9c9dbeafb8a623f422
+manifest_hash: 311bd2e3b772d7158920b5fb37ea40a56418416f1140767ee815f95e23c7dcde
 target: esp32s3
 version: 2.0.0

@@ -11,6 +11,7 @@
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
 #include "driver/gpio.h"
+#include "qrcode.h"
 #include "app.h"
 #include "ui_fonts.h"
 #if CONFIG_AAM_DUMP_H264
@@ -270,6 +271,11 @@ static void setup_tap(int x, int y) {
         }
     } else if (g_app.net_ui == NET_UI_WIFI_PASSWORD) {
         keyboard_tap(x, y, 95);
+    } else if (g_app.net_ui == NET_UI_HOTSPOT_PROMPT) {
+        if (y >= 70 && y < 165) {
+            if (x < 160) net_use_hotspot();
+            else net_edit_hotspot();
+        }
     } else if (g_app.net_ui == NET_UI_HOTSPOT_EDIT) {
         if (y >= 58 && y < 86) {
             if (g_app.edit_field == NET_EDIT_PASSWORD)
@@ -277,14 +283,14 @@ static void setup_tap(int x, int y) {
             g_app.edit_field = NET_EDIT_SSID;
             strlcpy(g_app.edit_buffer, g_app.hotspot_ssid, sizeof g_app.edit_buffer);
             display_request_status();
-        } else if (y >= 88 && y < 116) {
+        } else if (y >= 94 && y < 118) {
             if (g_app.edit_field == NET_EDIT_SSID)
                 strlcpy(g_app.hotspot_ssid, g_app.edit_buffer, sizeof g_app.hotspot_ssid);
             g_app.edit_field = NET_EDIT_PASSWORD;
             strlcpy(g_app.edit_buffer, g_app.hotspot_password, sizeof g_app.edit_buffer);
             display_request_status();
         } else {
-            keyboard_tap(x, y, 120);
+            keyboard_tap(x, y, 122);
         }
     }
 }
@@ -323,6 +329,7 @@ static void draw_keyboard(LGFX_Sprite &s, int base) {
             char text[2] = { ch, 0 };
             s.drawString(text, x + 16, y + 11);
         }
+
     }
     const char *bottom[] = { "SHIFT", "BACK", "SPACE", "DONE" };
     for (int i = 0; i < 4; i++) {
@@ -332,6 +339,45 @@ static void draw_keyboard(LGFX_Sprite &s, int base) {
         s.setTextColor(c888(i == 3 ? 0xFFFFFF : 0x23304A));
         s.drawString(bottom[i], x + 40, base + 102);
     }
+
+}
+
+struct qr_draw_ctx {
+    LGFX_Sprite *sprite;
+    int x;
+    int y;
+    int scale;
+};
+
+static void draw_qr_module(esp_qrcode_handle_t qr, void *data) {
+    auto *ctx = (qr_draw_ctx *)data;
+    int size = esp_qrcode_get_size(qr);
+    for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+            if (esp_qrcode_get_module(qr, x, y))
+                ctx->sprite->fillRect(ctx->x + x * ctx->scale, ctx->y + y * ctx->scale,
+                                      ctx->scale, ctx->scale, 0);
+}
+
+static void qr_size_callback(esp_qrcode_handle_t qr, void *data) {
+    auto *ctx = (qr_draw_ctx *)data;
+    int size = esp_qrcode_get_size(qr);
+    ctx->scale = size <= 29 ? 5 : size <= 41 ? 4 : 3;
+    ctx->x = (LCD_W - size * ctx->scale) / 2;
+    ctx->y = 54;
+    draw_qr_module(qr, data);
+}
+
+static void append_qr_escaped(char *out, size_t cap, const char *text) {
+    size_t n = strlen(out);
+    for (; *text && n + 1 < cap; text++) {
+        if (*text == '\\' || *text == ';' || *text == ',' || *text == ':') {
+            if (n + 2 >= cap) break;
+            out[n++] = '\\';
+        }
+        out[n++] = *text;
+    }
+    out[n] = 0;
 }
 
 static void render_wifi_setup(void) {
@@ -421,13 +467,48 @@ static void render_wifi_setup(void) {
         s.setTextColor(c888(g_app.edit_field == NET_EDIT_SSID ? 0xFFFFFF : p.text));
         s.drawString(g_app.edit_field == NET_EDIT_SSID ? g_app.edit_buffer : g_app.hotspot_ssid, 26, 78);
         s.setTextColor(c888(p.muted));
-        s.drawString("Password", 18, 85);
-        s.fillSmoothRoundRect(18, 88, 284, 28, 10,
+        s.drawString("Password", 18, 91);
+        s.fillSmoothRoundRect(18, 94, 284, 24, 10,
                               c888(g_app.edit_field == NET_EDIT_PASSWORD ? p.accent : p.card));
         s.setTextColor(c888(g_app.edit_field == NET_EDIT_PASSWORD ? 0xFFFFFF : p.text));
         s.drawString(g_app.edit_field == NET_EDIT_PASSWORD ? g_app.edit_buffer : g_app.hotspot_password,
-                     26, 108);
-        draw_keyboard(s, 120);
+                     26, 112);
+        draw_keyboard(s, 122);
+    } else if (g_app.net_ui == NET_UI_HOTSPOT_PROMPT) {
+        s.drawString("Hotspot", LCD_W / 2, 44);
+        s.loadFont(FONT_BODY);
+        s.setTextDatum(lgfx::baseline_left);
+        s.setTextColor(c888(p.muted));
+        s.drawString(g_app.hotspot_ssid, 18, 66);
+        s.drawString(g_app.hotspot_password, 18, 86);
+        s.fillSmoothRoundRect(20, 110, 130, 58, 18, c888(p.card));
+        s.fillSmoothRoundRect(170, 110, 130, 58, 18, c888(p.card));
+        s.setTextDatum(lgfx::middle_center);
+        s.setTextColor(c888(p.accent));
+        s.drawString("Use current", 85, 139);
+        s.drawString("Edit", 235, 139);
+    } else if (g_app.net_ui == NET_UI_HOTSPOT_QR) {
+        s.drawString("Scan to join", LCD_W / 2, 44);
+        s.loadFont(FONT_BODY);
+        s.setTextDatum(lgfx::middle_center);
+        s.setTextColor(c888(p.muted));
+        s.drawString(g_app.hotspot_ssid, LCD_W / 2, 208);
+        s.drawString(g_app.hotspot_password, LCD_W / 2, 226);
+        esp_qrcode_config_t cfg = ESP_QRCODE_CONFIG_DEFAULT();
+        cfg.display_func_with_cb = qr_size_callback;
+        cfg.max_qrcode_version = 10;
+        cfg.qrcode_ecc_level = ESP_QRCODE_ECC_LOW;
+        qr_draw_ctx ctx = {};
+        ctx.sprite = &s;
+        cfg.user_data = &ctx;
+        char payload[160] = "WIFI:T:WPA;S:";
+        append_qr_escaped(payload, sizeof payload, g_app.hotspot_ssid);
+        strlcat(payload, ";P:", sizeof payload);
+        append_qr_escaped(payload, sizeof payload, g_app.hotspot_password);
+        strlcat(payload, ";;", sizeof payload);
+        esp_err_t err = esp_qrcode_generate(&cfg, payload);
+        if (err != ESP_OK)
+            ESP_LOGE(TAG, "could not create hotspot QR: %s", esp_err_to_name(err));
     }
     s.unloadFont();
 }

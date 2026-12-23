@@ -41,6 +41,8 @@ enum net_ui_state {
     NET_UI_WIFI_LIST,
     NET_UI_WIFI_PASSWORD,
     NET_UI_HOTSPOT_EDIT,
+    NET_UI_HOTSPOT_PROMPT,
+    NET_UI_HOTSPOT_QR,
 };
 
 enum net_edit_field {
@@ -113,6 +115,7 @@ void net_scan(void);
 void net_scroll_wifi(int delta);
 void net_select_mode(int mode);
 void net_edit_hotspot(void);
+void net_use_hotspot(void);
 void net_select_wifi(const char *ssid);
 void net_connect_wifi(const char *password);
 void net_set_hotspot(const char *ssid, const char *password);

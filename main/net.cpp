@@ -233,10 +233,12 @@ void net_select_mode(int mode) {
         g_app.net_ui = NET_UI_WIFI_LIST;
         net_scan();
     } else if (mode == NET_MODE_HOTSPOT) {
-        if (g_app.hotspot_saved)
-            net_set_hotspot(g_app.hotspot_ssid, g_app.hotspot_password);
-        else
+        if (g_app.hotspot_saved) {
+            g_app.net_ui = NET_UI_HOTSPOT_PROMPT;
+            display_request_status();
+        } else {
             net_edit_hotspot();
+        }
     }
 }
 
@@ -246,6 +248,10 @@ void net_edit_hotspot(void) {
     g_app.edit_field = NET_EDIT_SSID;
     g_app.keyboard_upper = false;
     display_request_status();
+}
+
+void net_use_hotspot(void) {
+    net_set_hotspot(g_app.hotspot_ssid, g_app.hotspot_password);
 }
 
 void net_select_wifi(const char *ssid) {
@@ -273,7 +279,7 @@ void net_set_hotspot(const char *ssid, const char *password) {
     strlcpy(g_app.hotspot_password, password, sizeof g_app.hotspot_password);
     g_app.hotspot_saved = true;
     g_app.net_mode = NET_MODE_HOTSPOT;
-    g_app.net_ui = NET_UI_NONE;
+    g_app.net_ui = NET_UI_HOTSPOT_QR;
     save_config();
     apply_mode();
     app_set_stage(STAGE_AP);
