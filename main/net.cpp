@@ -17,6 +17,7 @@ static char s_phone_ip[16];
 static char s_hotspot_ip[16];
 static volatile bool s_sta_connected;
 static int s_ap_clients;
+static TaskHandle_t s_scan_task;
 
 static void show_ip(void) {
     char ip[16] = "";
@@ -185,16 +186,45 @@ static void hotspot_timer_cb(void *) {
     if (g_app.net_mode == NET_MODE_WIFI && !s_sta_connected && s_ap_clients == 0) esp_wifi_connect();
 }
 
-void net_scan(void) {
-    g_app.wifi_scan_count = 0;
-    g_app.wifi_scan_done = false;
-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+static void scan_task(void *) {
+    vTaskDelay(pdMS_TO_TICKS(750));
     esp_err_t err = esp_wifi_scan_start(NULL, false);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "could not start WiFi scan: %s", esp_err_to_name(err));
+        ESP_LOGE(TAG, "could not scan WiFi: %s", esp_err_to_name(err));
         g_app.wifi_scan_done = true;
         display_request_status();
     }
+    s_scan_task = NULL;
+    vTaskDelete(NULL);
+}
+
+void net_scan(void) {
+    g_app.wifi_scan_count = 0;
+    g_app.wifi_scan_done = false;
+    g_app.wifi_selected = 0;
+    esp_err_t err = esp_wifi_stop();
+    if (err != ESP_OK && err != ESP_ERR_WIFI_NOT_INIT)
+        ESP_LOGW(TAG, "could not stop WiFi radio: %s", esp_err_to_name(err));
+    err = esp_wifi_set_mode(WIFI_MODE_STA);
+    if (err == ESP_OK) err = esp_wifi_start();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "could not switch to WiFi mode: %s", esp_err_to_name(err));
+        g_app.wifi_scan_done = true;
+        display_request_status();
+        return;
+    }
+    if (s_scan_task) vTaskDelete(s_scan_task);
+    s_scan_task = NULL;
+    xTaskCreate(scan_task, "wifi_scan", 3072, NULL, 5, &s_scan_task);
+}
+
+void net_scroll_wifi(int delta) {
+    if (!g_app.wifi_scan_count) return;
+    int selected = g_app.wifi_selected + delta;
+    if (selected < 0) selected = g_app.wifi_scan_count - 1;
+    if (selected >= g_app.wifi_scan_count) selected = 0;
+    g_app.wifi_selected = selected;
+    display_request_status();
 }
 
 void net_select_mode(int mode) {

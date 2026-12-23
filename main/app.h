@@ -70,6 +70,7 @@ typedef struct {
     volatile int net_ui;
     volatile int wifi_scan_count;
     volatile bool wifi_scan_done;
+    volatile int wifi_selected;
     char wifi_ssid[33];
     char wifi_password[64];
     char hotspot_ssid[33];
@@ -109,6 +110,7 @@ bool sd_ready(void);
 void net_start(void);
 bool net_phone_ip(char *out, int len);  // latest phone IP, false if none
 void net_scan(void);
+void net_scroll_wifi(int delta);
 void net_select_mode(int mode);
 void net_edit_hotspot(void);
 void net_select_wifi(const char *ssid);
