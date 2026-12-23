@@ -253,8 +253,6 @@ static void setup_tap(int x, int y) {
         if (y >= 70 && y < 165) {
             if (x < 160)
                 net_select_mode(NET_MODE_WIFI);
-            else if (y >= 135 && g_app.hotspot_saved)
-                net_edit_hotspot();
             else
                 net_select_mode(NET_MODE_HOTSPOT);
         }
@@ -283,14 +281,14 @@ static void setup_tap(int x, int y) {
             g_app.edit_field = NET_EDIT_SSID;
             strlcpy(g_app.edit_buffer, g_app.hotspot_ssid, sizeof g_app.edit_buffer);
             display_request_status();
-        } else if (y >= 94 && y < 118) {
+        } else if (y >= 100 && y < 124) {
             if (g_app.edit_field == NET_EDIT_SSID)
                 strlcpy(g_app.hotspot_ssid, g_app.edit_buffer, sizeof g_app.hotspot_ssid);
             g_app.edit_field = NET_EDIT_PASSWORD;
             strlcpy(g_app.edit_buffer, g_app.hotspot_password, sizeof g_app.edit_buffer);
             display_request_status();
         } else {
-            keyboard_tap(x, y, 122);
+            keyboard_tap(x, y, 126);
         }
     }
 }
@@ -401,10 +399,6 @@ static void render_wifi_setup(void) {
         s.setTextColor(c888(p.muted));
         s.drawString("Nearby networks", 85, 132);
         s.drawString(g_app.hotspot_saved ? "Use saved" : "Setup this board", 235, 132);
-        if (g_app.hotspot_saved) {
-            s.setTextColor(c888(p.accent));
-            s.drawString("Edit", 235, 150);
-        }
     } else if (g_app.net_ui == NET_UI_WIFI_LIST) {
         s.drawString("Choose WiFi", LCD_W / 2, 44);
         s.loadFont(FONT_BODY);
@@ -467,13 +461,13 @@ static void render_wifi_setup(void) {
         s.setTextColor(c888(g_app.edit_field == NET_EDIT_SSID ? 0xFFFFFF : p.text));
         s.drawString(g_app.edit_field == NET_EDIT_SSID ? g_app.edit_buffer : g_app.hotspot_ssid, 26, 78);
         s.setTextColor(c888(p.muted));
-        s.drawString("Password", 18, 91);
-        s.fillSmoothRoundRect(18, 94, 284, 24, 10,
+        s.drawString("Password", 18, 96);
+        s.fillSmoothRoundRect(18, 100, 284, 24, 10,
                               c888(g_app.edit_field == NET_EDIT_PASSWORD ? p.accent : p.card));
         s.setTextColor(c888(g_app.edit_field == NET_EDIT_PASSWORD ? 0xFFFFFF : p.text));
         s.drawString(g_app.edit_field == NET_EDIT_PASSWORD ? g_app.edit_buffer : g_app.hotspot_password,
-                     26, 112);
-        draw_keyboard(s, 122);
+                     26, 118);
+        draw_keyboard(s, 126);
     } else if (g_app.net_ui == NET_UI_HOTSPOT_PROMPT) {
         s.drawString("Hotspot", LCD_W / 2, 44);
         s.loadFont(FONT_BODY);

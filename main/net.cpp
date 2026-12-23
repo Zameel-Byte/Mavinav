@@ -114,6 +114,7 @@ static void on_event(void *, esp_event_base_t base, int32_t id, void *data) {
         strlcpy(s_phone_ip, ip, sizeof s_phone_ip);
         portEXIT_CRITICAL(&s_lock);
         show_ip();
+        if (g_app.net_ui == NET_UI_HOTSPOT_QR) g_app.net_ui = NET_UI_NONE;
         ESP_LOGI(TAG, "phone joined, IP %s", ip);
         if (g_app.stage < STAGE_PHONE) app_set_stage(STAGE_PHONE);
         else display_request_status();
