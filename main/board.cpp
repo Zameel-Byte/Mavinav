@@ -286,6 +286,10 @@ static void status_tap(int x, int y) {
         setup_tap(x, y);
         return;
     }
+    if (x >= 260 && y < 42) {
+        net_back_to_choose();
+        return;
+    }
     for (int i = 0; i < 3; i++) {
         const chip &k = CHIPS[i];
         if (x < k.x - 4 || x >= k.x + k.w + 4 || y < k.y - 6 || y >= k.y + k.h + 6) continue;
@@ -409,6 +413,10 @@ static void render_status(void) {
     LGFX_Sprite &s = s_ui;
     fill_gradient(s_ui_buf, p.bg0, p.bg1);
     text_mavinav(s, FONT_HEAD, 18, 28, p.text, p.accent, false);
+    s.loadFont(FONT_SMALL);
+    s.setTextDatum(lgfx::middle_center);
+    s.setTextColor(c888(p.accent));
+    s.drawString("Network", 286, 23);
 
     s.fillSmoothRoundRect(12, 38, 296, 130, 18, c888(p.card));
 
