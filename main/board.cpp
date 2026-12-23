@@ -377,10 +377,8 @@ static void render_wifi_setup(void) {
             const int ys[3] = { 56, 92, 128 };
             s.fillSmoothRoundRect(18, 56, 50, 32, 12, c888(p.card));
             s.fillSmoothRoundRect(18, 128, 50, 32, 12, c888(p.card));
-            s.setTextDatum(lgfx::middle_center);
-            s.setTextColor(c888(p.accent));
-            s.drawString("UP", 43, 72);
-            s.drawString("DOWN", 43, 144);
+            s.fillTriangle(43, 64, 35, 75, 51, 75, c888(p.accent));
+            s.fillTriangle(43, 152, 35, 141, 51, 141, c888(p.accent));
             for (int i = 0; i < 3; i++) {
                 int y = ys[i];
                 bool center = i == 1;
