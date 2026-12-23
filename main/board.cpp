@@ -188,10 +188,10 @@ static uint16_t *s_ui_buf;
 static void text_mavinav(LGFX_Sprite &s, const uint8_t *font, int x, int y, uint32_t mini, uint32_t nav, bool center) {
     s.loadFont(font);
     s.setTextDatum(lgfx::baseline_left);
-    int wm = s.textWidth("Mini"), wn = s.textWidth("Nav");
+    int wm = s.textWidth("Mavi"), wn = s.textWidth("Nav");
     if (center) x -= (wm + wn) / 2;
     s.setTextColor(c888(mini));
-    s.drawString("Mini", x, y);
+    s.drawString("Mavi", x, y);
     s.setTextColor(c888(nav));
     s.drawString("Nav", x + wm, y);
 }
@@ -458,10 +458,10 @@ static void boot_animation(void) {
         if (tt > 0) {
             uint32_t under = mix888(p.bg0, p.bg1, 0.7f);
             frm.setTextDatum(lgfx::baseline_left);
-            int wm = frm.textWidth("Mini"), wn = frm.textWidth("Nav");
+            int wm = frm.textWidth("Mavi"), wn = frm.textWidth("Nav");
             int x = (LCD_W - wm - wn) / 2, y = 166 + (int)((1 - tt) * 10);
             frm.setTextColor(c888(mix888(under, p.text, tt)));
-            frm.drawString("Mini", x, y);
+            frm.drawString("Mavi", x, y);
             frm.setTextColor(c888(mix888(under, p.accent, tt)));
             frm.drawString("Nav", x + wm, y);
         }

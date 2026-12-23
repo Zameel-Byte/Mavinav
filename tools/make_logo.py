@@ -44,9 +44,9 @@ def render(theme, transparent=False):
     d.ellipse([cx - 6 * s, cy - 6 * s, cx + 6 * s, cy + 6 * s], fill=(255, 255, 255))
     f = ImageFont.truetype(TTF, 34 * s)
     f.set_variation_by_axes([800])
-    wm, wn = d.textlength("Mini", font=f), d.textlength("Nav", font=f)
+    wm, wn = d.textlength("Mavi", font=f), d.textlength("Nav", font=f)
     x, y = (W - wm - wn) / 2, 166 * s
-    d.text((x, y), "Mini", font=f, fill=p["text"], anchor="ls")
+    d.text((x, y), "Mavi", font=f, fill=p["text"], anchor="ls")
     d.text((x + wm, y), "Nav", font=f, fill=p["accent"], anchor="ls")
     return im.resize((320 * K, 240 * K), Image.LANCZOS)
 
