@@ -260,13 +260,13 @@ static void setup_tap(int x, int y) {
     } else if (g_app.net_ui == NET_UI_WIFI_LIST) {
         if (y >= 195) {
             net_back_to_choose();
-        } else if (g_app.wifi_scan_count && y >= 52 && y < 176) {
+        } else if (g_app.wifi_scan_count && x < 70 && y >= 56 && y < 160) {
             if (y < 88)
                 net_scroll_wifi(-1);
-            else if (y < 132)
-                net_select_wifi(g_app.wifi_scan[g_app.wifi_selected].ssid);
-            else
+            else if (y >= 128)
                 net_scroll_wifi(1);
+        } else if (g_app.wifi_scan_count && x >= 78 && y >= 92 && y < 124) {
+            net_select_wifi(g_app.wifi_scan[g_app.wifi_selected].ssid);
         }
     } else if (g_app.net_ui == NET_UI_WIFI_PASSWORD) {
         keyboard_tap(x, y, 95);
@@ -375,14 +375,20 @@ static void render_wifi_setup(void) {
             int next = (selected + 1) % count;
             const int rows[3] = { prev, selected, next };
             const int ys[3] = { 56, 92, 128 };
+            s.fillSmoothRoundRect(18, 56, 50, 32, 12, c888(p.card));
+            s.fillSmoothRoundRect(18, 128, 50, 32, 12, c888(p.card));
+            s.setTextDatum(lgfx::middle_center);
+            s.setTextColor(c888(p.accent));
+            s.drawString("UP", 43, 72);
+            s.drawString("DOWN", 43, 144);
             for (int i = 0; i < 3; i++) {
                 int y = ys[i];
                 bool center = i == 1;
-                s.fillSmoothRoundRect(20, y, 280, 32, 14,
+                s.fillSmoothRoundRect(78, y, 222, 32, 14,
                                       c888(center ? p.accent : p.card));
                 s.setTextDatum(lgfx::baseline_left);
                 s.setTextColor(c888(center ? 0xFFFFFF : p.text));
-                s.drawString(g_app.wifi_scan[rows[i]].ssid, 32, y + 22);
+                s.drawString(g_app.wifi_scan[rows[i]].ssid, 90, y + 22);
                 char rssi[8];
                 snprintf(rssi, sizeof rssi, "%ddBm", g_app.wifi_scan[rows[i]].rssi);
                 s.setTextDatum(lgfx::baseline_right);
@@ -390,7 +396,7 @@ static void render_wifi_setup(void) {
             }
             s.setTextDatum(lgfx::middle_center);
             s.setTextColor(c888(p.muted));
-            s.drawString("Tap UP / center / DOWN", LCD_W / 2, 176);
+            s.drawString("Tap UP / DOWN, then center", LCD_W / 2, 176);
         }
         s.setTextDatum(lgfx::middle_center);
         s.fillSmoothRoundRect(110, 198, 100, 30, 15, c888(p.accent));
