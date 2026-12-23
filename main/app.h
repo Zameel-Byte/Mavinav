@@ -29,6 +29,32 @@ enum aam_stage {
     STAGE_VIDEO,       // video frames on screen
 };
 
+enum net_mode {
+    NET_MODE_NONE = 0,
+    NET_MODE_WIFI,
+    NET_MODE_HOTSPOT,
+};
+
+enum net_ui_state {
+    NET_UI_NONE = 0,
+    NET_UI_CHOOSE,
+    NET_UI_WIFI_LIST,
+    NET_UI_WIFI_PASSWORD,
+    NET_UI_HOTSPOT_EDIT,
+};
+
+enum net_edit_field {
+    NET_EDIT_SSID = 0,
+    NET_EDIT_PASSWORD,
+};
+
+#define NET_SCAN_MAX 5
+
+typedef struct {
+    char ssid[33];
+    int8_t rssi;
+} wifi_scan_entry_t;
+
 typedef struct {
     volatile int stage;
     volatile bool night;            // dark theme (Android Auto night mode)
@@ -40,6 +66,19 @@ typedef struct {
     char phone_ip[16];
     char phone_name[32];
     char error[64];                 // last failure, shown on the status screen
+    volatile int net_mode;
+    volatile int net_ui;
+    volatile int wifi_scan_count;
+    volatile bool wifi_scan_done;
+    char wifi_ssid[33];
+    char wifi_password[64];
+    char hotspot_ssid[33];
+    char hotspot_password[64];
+    char selected_ssid[33];
+    char edit_buffer[64];
+    int edit_field;
+    bool keyboard_upper;
+    wifi_scan_entry_t wifi_scan[NET_SCAN_MAX];
 } aam_state_t;
 
 extern aam_state_t g_app;
@@ -68,6 +107,12 @@ bool sd_ready(void);
 // net.cpp
 void net_start(void);
 bool net_phone_ip(char *out, int len);  // latest phone IP, false if none
+void net_scan(void);
+void net_select_mode(int mode);
+void net_select_wifi(const char *ssid);
+void net_connect_wifi(const char *password);
+void net_set_hotspot(const char *ssid, const char *password);
+void net_back_to_choose(void);
 
 // aap.cpp
 void aap_start(void);

@@ -199,8 +199,93 @@ static void text_mavinav(LGFX_Sprite &s, const uint8_t *font, int x, int y, uint
 struct chip { int x, y, w, h; };
 static const chip CHIPS[3] = { { 12, 178, 92, 50 }, { 114, 178, 92, 50 }, { 216, 178, 92, 50 } };
 
+static void append_edit(char c) {
+    size_t n = strlen(g_app.edit_buffer);
+    if (n < sizeof g_app.edit_buffer - 1) {
+        g_app.edit_buffer[n] = c;
+        g_app.edit_buffer[n + 1] = 0;
+    }
+}
+
+static void backspace_edit(void) {
+    size_t n = strlen(g_app.edit_buffer);
+    if (n) g_app.edit_buffer[n - 1] = 0;
+}
+
+static void keyboard_tap(int x, int y, int base) {
+    static const char *rows[] = { "1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm_-.@" };
+    int row = (y - base) / 22;
+    if (row >= 0 && row < 4) {
+        int col = x / 32;
+        if (col < 10 && rows[row][col]) {
+            char c = rows[row][col];
+            if (g_app.keyboard_upper && c >= 'a' && c <= 'z') c -= 'a' - 'A';
+            append_edit(c);
+        }
+    } else if (y >= base + 88 && y < base + 116) {
+        int key = x / 80;
+        if (key == 0) g_app.keyboard_upper = !g_app.keyboard_upper;
+        else if (key == 1) backspace_edit();
+        else if (key == 2) append_edit(' ');
+        else if (key == 3) {
+            if (g_app.net_ui == NET_UI_WIFI_PASSWORD) {
+                net_connect_wifi(g_app.edit_buffer);
+                return;
+            }
+            if (g_app.edit_field == NET_EDIT_SSID)
+                strlcpy(g_app.hotspot_ssid, g_app.edit_buffer, sizeof g_app.hotspot_ssid);
+            else
+                strlcpy(g_app.hotspot_password, g_app.edit_buffer, sizeof g_app.hotspot_password);
+            net_set_hotspot(g_app.hotspot_ssid, g_app.hotspot_password);
+            return;
+        }
+    }
+    display_request_status();
+}
+
+static void setup_tap(int x, int y) {
+    if (y < 40 && x > 260) {
+        net_back_to_choose();
+        return;
+    }
+    if (g_app.net_ui == NET_UI_CHOOSE) {
+        if (y >= 70 && y < 165) {
+            net_select_mode(x < 160 ? NET_MODE_WIFI : NET_MODE_HOTSPOT);
+        }
+    } else if (g_app.net_ui == NET_UI_WIFI_LIST) {
+        if (y >= 195) net_back_to_choose();
+        else {
+            int i = (y - 58) / 34;
+            if (i >= 0 && i < g_app.wifi_scan_count && y >= 58 + i * 34 && y < 88 + i * 34)
+                net_select_wifi(g_app.wifi_scan[i].ssid);
+        }
+    } else if (g_app.net_ui == NET_UI_WIFI_PASSWORD) {
+        keyboard_tap(x, y, 95);
+    } else if (g_app.net_ui == NET_UI_HOTSPOT_EDIT) {
+        if (y >= 58 && y < 86) {
+            if (g_app.edit_field == NET_EDIT_PASSWORD)
+                strlcpy(g_app.hotspot_password, g_app.edit_buffer, sizeof g_app.hotspot_password);
+            g_app.edit_field = NET_EDIT_SSID;
+            strlcpy(g_app.edit_buffer, g_app.hotspot_ssid, sizeof g_app.edit_buffer);
+            display_request_status();
+        } else if (y >= 88 && y < 116) {
+            if (g_app.edit_field == NET_EDIT_SSID)
+                strlcpy(g_app.hotspot_ssid, g_app.edit_buffer, sizeof g_app.hotspot_ssid);
+            g_app.edit_field = NET_EDIT_PASSWORD;
+            strlcpy(g_app.edit_buffer, g_app.hotspot_password, sizeof g_app.edit_buffer);
+            display_request_status();
+        } else {
+            keyboard_tap(x, y, 120);
+        }
+    }
+}
+
 // A tap on the status screen (LCD coordinates).
 static void status_tap(int x, int y) {
+    if (g_app.net_ui != NET_UI_NONE) {
+        setup_tap(x, y);
+        return;
+    }
     for (int i = 0; i < 3; i++) {
         const chip &k = CHIPS[i];
         if (x < k.x - 4 || x >= k.x + k.w + 4 || y < k.y - 6 || y >= k.y + k.h + 6) continue;
@@ -210,7 +295,116 @@ static void status_tap(int x, int y) {
     }
 }
 
+static void draw_keyboard(LGFX_Sprite &s, int base) {
+    static const char *rows[] = { "1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm_-.@" };
+    s.loadFont(FONT_SMALL);
+    s.setTextDatum(lgfx::middle_center);
+    s.setTextColor(c888(0x23304A));
+    for (int r = 0; r < 4; r++) {
+        int y = base + r * 22;
+        for (int c = 0; c < 10; c++) {
+            int x = c * 32;
+            s.fillSmoothRoundRect(x + 1, y + 1, 30, 20, 7, c888(0xE2EBF7));
+            char ch = rows[r][c];
+            if (g_app.keyboard_upper && ch >= 'a' && ch <= 'z') ch -= 'a' - 'A';
+            char text[2] = { ch, 0 };
+            s.drawString(text, x + 16, y + 11);
+        }
+    }
+    const char *bottom[] = { "SHIFT", "BACK", "SPACE", "DONE" };
+    for (int i = 0; i < 4; i++) {
+        int x = i * 80;
+        s.fillSmoothRoundRect(x + 2, base + 90, 76, 24, 8,
+                              c888(i == 3 ? 0x4A7FE0 : 0xE2EBF7));
+        s.setTextColor(c888(i == 3 ? 0xFFFFFF : 0x23304A));
+        s.drawString(bottom[i], x + 40, base + 102);
+    }
+}
+
+static void render_wifi_setup(void) {
+    const palette &p = pal();
+    LGFX_Sprite &s = s_ui;
+    fill_gradient(s_ui_buf, p.bg0, p.bg1);
+    text_mavinav(s, FONT_HEAD, 18, 28, p.text, p.accent, false);
+    s.loadFont(FONT_TITLE);
+    s.setTextDatum(lgfx::middle_center);
+    s.setTextColor(c888(p.text));
+    s.drawString("Back", 292, 23);
+
+    if (g_app.net_ui == NET_UI_CHOOSE) {
+        s.drawString("Connect to", LCD_W / 2, 58);
+        s.fillSmoothRoundRect(20, 70, 130, 92, 18, c888(p.card));
+        s.fillSmoothRoundRect(170, 70, 130, 92, 18, c888(p.card));
+        s.loadFont(FONT_BODY);
+        s.setTextColor(c888(p.accent));
+        s.drawString("WiFi", 85, 108);
+        s.drawString("Hotspot", 235, 108);
+        s.setTextColor(c888(p.muted));
+        s.drawString("Nearby networks", 85, 132);
+        s.drawString("Edit this board", 235, 132);
+    } else if (g_app.net_ui == NET_UI_WIFI_LIST) {
+        s.drawString("Choose WiFi", LCD_W / 2, 44);
+        s.loadFont(FONT_BODY);
+        if (!g_app.wifi_scan_done) {
+            s.setTextColor(c888(p.muted));
+            s.drawString("Scanning...", LCD_W / 2, 100);
+        } else if (!g_app.wifi_scan_count) {
+            s.setTextColor(c888(p.muted));
+            s.drawString("No networks found", LCD_W / 2, 100);
+        } else {
+            for (int i = 0; i < g_app.wifi_scan_count; i++) {
+                int y = 58 + i * 34;
+                s.fillSmoothRoundRect(20, y, 280, 30, 14, c888(p.card));
+                s.setTextDatum(lgfx::baseline_left);
+                s.setTextColor(c888(p.text));
+                s.drawString(g_app.wifi_scan[i].ssid, 32, y + 21);
+                char rssi[8];
+                snprintf(rssi, sizeof rssi, "%ddBm", g_app.wifi_scan[i].rssi);
+                s.setTextDatum(lgfx::baseline_right);
+                s.drawString(rssi, 288, y + 21);
+            }
+        }
+        s.setTextDatum(lgfx::middle_center);
+        s.fillSmoothRoundRect(110, 198, 100, 30, 15, c888(p.accent));
+        s.setTextColor(c888(0xFFFFFF));
+        s.drawString("Back", 160, 213);
+    } else if (g_app.net_ui == NET_UI_WIFI_PASSWORD) {
+        s.drawString("WiFi password", LCD_W / 2, 44);
+        s.loadFont(FONT_BODY);
+        s.setTextDatum(lgfx::baseline_left);
+        s.setTextColor(c888(p.muted));
+        s.drawString(g_app.selected_ssid, 18, 66);
+        s.fillSmoothRoundRect(18, 70, 284, 22, 10, c888(p.card));
+        s.setTextColor(c888(p.text));
+        s.drawString(g_app.edit_buffer, 26, 86);
+        draw_keyboard(s, 95);
+    } else if (g_app.net_ui == NET_UI_HOTSPOT_EDIT) {
+        s.drawString("Hotspot settings", LCD_W / 2, 44);
+        s.loadFont(FONT_BODY);
+        s.setTextDatum(lgfx::baseline_left);
+        s.setTextColor(c888(p.muted));
+        s.drawString("SSID", 18, 55);
+        s.fillSmoothRoundRect(18, 58, 284, 28, 10,
+                              c888(g_app.edit_field == NET_EDIT_SSID ? p.accent : p.card));
+        s.setTextColor(c888(g_app.edit_field == NET_EDIT_SSID ? 0xFFFFFF : p.text));
+        s.drawString(g_app.edit_field == NET_EDIT_SSID ? g_app.edit_buffer : g_app.hotspot_ssid, 26, 78);
+        s.setTextColor(c888(p.muted));
+        s.drawString("Password", 18, 85);
+        s.fillSmoothRoundRect(18, 88, 284, 28, 10,
+                              c888(g_app.edit_field == NET_EDIT_PASSWORD ? p.accent : p.card));
+        s.setTextColor(c888(g_app.edit_field == NET_EDIT_PASSWORD ? 0xFFFFFF : p.text));
+        s.drawString(g_app.edit_field == NET_EDIT_PASSWORD ? g_app.edit_buffer : g_app.hotspot_password,
+                     26, 108);
+        draw_keyboard(s, 120);
+    }
+    s.unloadFont();
+}
+
 static void render_status(void) {
+    if (g_app.net_ui != NET_UI_NONE) {
+        render_wifi_setup();
+        return;
+    }
     const palette &p = pal();
     LGFX_Sprite &s = s_ui;
     fill_gradient(s_ui_buf, p.bg0, p.bg1);
@@ -227,8 +421,16 @@ static void render_status(void) {
     switch (stage) {
     case STAGE_AP:
         title = "Waiting for phone";
-        snprintf(l1, sizeof l1, "Join WiFi %s", CONFIG_AAM_AP_SSID);
-        snprintf(l2, sizeof l2, "or hotspot %s", CONFIG_AAM_HOTSPOT_SSID);
+        if (g_app.net_mode == NET_MODE_WIFI) {
+            snprintf(l1, sizeof l1, "Joining WiFi %s", g_app.wifi_ssid);
+            snprintf(l2, sizeof l2, "Waiting for phone");
+        } else if (g_app.net_mode == NET_MODE_HOTSPOT) {
+            snprintf(l1, sizeof l1, "Hotspot %s", g_app.hotspot_ssid);
+            snprintf(l2, sizeof l2, "Phone joins this WiFi");
+        } else {
+            snprintf(l1, sizeof l1, "Join WiFi %s", CONFIG_AAM_AP_SSID);
+            snprintf(l2, sizeof l2, "or hotspot %s", CONFIG_AAM_HOTSPOT_SSID);
+        }
         break;
     case STAGE_PHONE:
         title = "Phone found";
