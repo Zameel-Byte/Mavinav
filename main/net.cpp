@@ -48,11 +48,14 @@ static bool load_config(void) {
         if (nvs_get_str(h, "wifi_pass", g_app.wifi_password, &len) != ESP_OK)
             g_app.wifi_password[0] = 0;
         len = sizeof g_app.hotspot_ssid;
-        if (nvs_get_str(h, "hotspot_ssid", g_app.hotspot_ssid, &len) != ESP_OK)
+        bool have_ssid = nvs_get_str(h, "hotspot_ssid", g_app.hotspot_ssid, &len) == ESP_OK;
+        if (!have_ssid)
             strlcpy(g_app.hotspot_ssid, CONFIG_AAM_AP_SSID, sizeof g_app.hotspot_ssid);
         len = sizeof g_app.hotspot_password;
-        if (nvs_get_str(h, "hotspot_pass", g_app.hotspot_password, &len) != ESP_OK)
+        bool have_password = nvs_get_str(h, "hotspot_pass", g_app.hotspot_password, &len) == ESP_OK;
+        if (!have_password)
             strlcpy(g_app.hotspot_password, CONFIG_AAM_AP_PASSWORD, sizeof g_app.hotspot_password);
+        g_app.hotspot_saved = have_ssid && have_password;
     }
     nvs_close(h);
     return ok;
@@ -200,12 +203,19 @@ void net_select_mode(int mode) {
         g_app.net_ui = NET_UI_WIFI_LIST;
         net_scan();
     } else if (mode == NET_MODE_HOTSPOT) {
-        g_app.net_ui = NET_UI_HOTSPOT_EDIT;
-        strlcpy(g_app.edit_buffer, g_app.hotspot_ssid, sizeof g_app.edit_buffer);
-        g_app.edit_field = NET_EDIT_SSID;
-        g_app.keyboard_upper = false;
-        display_request_status();
+        if (g_app.hotspot_saved)
+            net_set_hotspot(g_app.hotspot_ssid, g_app.hotspot_password);
+        else
+            net_edit_hotspot();
     }
+}
+
+void net_edit_hotspot(void) {
+    g_app.net_ui = NET_UI_HOTSPOT_EDIT;
+    strlcpy(g_app.edit_buffer, g_app.hotspot_ssid, sizeof g_app.edit_buffer);
+    g_app.edit_field = NET_EDIT_SSID;
+    g_app.keyboard_upper = false;
+    display_request_status();
 }
 
 void net_select_wifi(const char *ssid) {
@@ -231,6 +241,7 @@ void net_connect_wifi(const char *password) {
 void net_set_hotspot(const char *ssid, const char *password) {
     strlcpy(g_app.hotspot_ssid, ssid, sizeof g_app.hotspot_ssid);
     strlcpy(g_app.hotspot_password, password, sizeof g_app.hotspot_password);
+    g_app.hotspot_saved = true;
     g_app.net_mode = NET_MODE_HOTSPOT;
     g_app.net_ui = NET_UI_NONE;
     save_config();
@@ -271,6 +282,7 @@ void net_start(void) {
 
     strlcpy(g_app.hotspot_ssid, CONFIG_AAM_AP_SSID, sizeof g_app.hotspot_ssid);
     strlcpy(g_app.hotspot_password, CONFIG_AAM_AP_PASSWORD, sizeof g_app.hotspot_password);
+    g_app.hotspot_saved = false;
     strlcpy(g_app.wifi_ssid, CONFIG_AAM_HOTSPOT_SSID, sizeof g_app.wifi_ssid);
     g_app.wifi_password[0] = 0;
     if (load_config()) {

@@ -250,13 +250,19 @@ static void setup_tap(int x, int y) {
     }
     if (g_app.net_ui == NET_UI_CHOOSE) {
         if (y >= 70 && y < 165) {
-            net_select_mode(x < 160 ? NET_MODE_WIFI : NET_MODE_HOTSPOT);
+            if (x < 160)
+                net_select_mode(NET_MODE_WIFI);
+            else if (y >= 135 && g_app.hotspot_saved)
+                net_edit_hotspot();
+            else
+                net_select_mode(NET_MODE_HOTSPOT);
         }
     } else if (g_app.net_ui == NET_UI_WIFI_LIST) {
-        if (y >= 195) net_back_to_choose();
-        else {
-            int i = (y - 58) / 34;
-            if (i >= 0 && i < g_app.wifi_scan_count && y >= 58 + i * 34 && y < 88 + i * 34)
+        if (y >= 195) {
+            net_back_to_choose();
+        } else if (y >= 52) {
+            int i = (y - 52) / 28;
+            if (i >= 0 && i < g_app.wifi_scan_count && y >= 52 + i * 28 && y < 78 + i * 28)
                 net_select_wifi(g_app.wifi_scan[i].ssid);
         }
     } else if (g_app.net_ui == NET_UI_WIFI_PASSWORD) {
@@ -345,7 +351,11 @@ static void render_wifi_setup(void) {
         s.drawString("Hotspot", 235, 108);
         s.setTextColor(c888(p.muted));
         s.drawString("Nearby networks", 85, 132);
-        s.drawString("Edit this board", 235, 132);
+        s.drawString(g_app.hotspot_saved ? "Use saved" : "Setup this board", 235, 132);
+        if (g_app.hotspot_saved) {
+            s.setTextColor(c888(p.accent));
+            s.drawString("Edit", 235, 150);
+        }
     } else if (g_app.net_ui == NET_UI_WIFI_LIST) {
         s.drawString("Choose WiFi", LCD_W / 2, 44);
         s.loadFont(FONT_BODY);
@@ -357,15 +367,15 @@ static void render_wifi_setup(void) {
             s.drawString("No networks found", LCD_W / 2, 100);
         } else {
             for (int i = 0; i < g_app.wifi_scan_count; i++) {
-                int y = 58 + i * 34;
-                s.fillSmoothRoundRect(20, y, 280, 30, 14, c888(p.card));
+                int y = 52 + i * 28;
+                s.fillSmoothRoundRect(20, y, 280, 26, 12, c888(p.card));
                 s.setTextDatum(lgfx::baseline_left);
                 s.setTextColor(c888(p.text));
-                s.drawString(g_app.wifi_scan[i].ssid, 32, y + 21);
+                s.drawString(g_app.wifi_scan[i].ssid, 32, y + 19);
                 char rssi[8];
                 snprintf(rssi, sizeof rssi, "%ddBm", g_app.wifi_scan[i].rssi);
                 s.setTextDatum(lgfx::baseline_right);
-                s.drawString(rssi, 288, y + 21);
+                s.drawString(rssi, 288, y + 19);
             }
         }
         s.setTextDatum(lgfx::middle_center);

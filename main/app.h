@@ -78,6 +78,7 @@ typedef struct {
     char edit_buffer[64];
     int edit_field;
     bool keyboard_upper;
+    bool hotspot_saved;
     wifi_scan_entry_t wifi_scan[NET_SCAN_MAX];
 } aam_state_t;
 
@@ -109,6 +110,7 @@ void net_start(void);
 bool net_phone_ip(char *out, int len);  // latest phone IP, false if none
 void net_scan(void);
 void net_select_mode(int mode);
+void net_edit_hotspot(void);
 void net_select_wifi(const char *ssid);
 void net_connect_wifi(const char *password);
 void net_set_hotspot(const char *ssid, const char *password);
