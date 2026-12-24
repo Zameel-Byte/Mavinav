@@ -245,7 +245,8 @@ static void keyboard_tap(int x, int y, int base) {
 }
 
 static void setup_tap(int x, int y) {
-    if (g_app.net_ui != NET_UI_CHOOSE && y < 40 && x > 260) {
+    if (g_app.net_ui != NET_UI_CHOOSE && g_app.net_ui != NET_UI_WIFI_LIST &&
+        y < 40 && x > 260) {
         net_back_to_choose();
         return;
     }
