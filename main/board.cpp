@@ -382,6 +382,7 @@ static void append_qr_escaped(char *out, size_t cap, const char *text) {
 static void render_wifi_setup(void) {
     const palette &p = pal();
     LGFX_Sprite &s = s_ui;
+    s.fillScreen(c888(p.bg0));
     fill_gradient(s_ui_buf, p.bg0, p.bg1);
     text_mavinav(s, FONT_HEAD, 18, 28, p.text, p.accent, false);
     s.loadFont(FONT_TITLE);
@@ -516,6 +517,7 @@ static void render_status(void) {
     }
     const palette &p = pal();
     LGFX_Sprite &s = s_ui;
+    s.fillScreen(c888(p.bg0));
     fill_gradient(s_ui_buf, p.bg0, p.bg1);
     text_mavinav(s, FONT_HEAD, 18, 28, p.text, p.accent, false);
     s.loadFont(FONT_SMALL);

@@ -203,6 +203,7 @@ void net_scan(void) {
     g_app.wifi_scan_count = 0;
     g_app.wifi_scan_done = false;
     g_app.wifi_selected = 0;
+    display_request_status();
     esp_err_t err = esp_wifi_stop();
     if (err != ESP_OK && err != ESP_ERR_WIFI_NOT_INIT)
         ESP_LOGW(TAG, "could not stop WiFi radio: %s", esp_err_to_name(err));
