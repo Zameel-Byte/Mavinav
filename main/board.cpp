@@ -245,7 +245,7 @@ static void keyboard_tap(int x, int y, int base) {
 }
 
 static void setup_tap(int x, int y) {
-    if (y < 40 && x > 260) {
+    if (g_app.net_ui != NET_UI_CHOOSE && y < 40 && x > 260) {
         net_back_to_choose();
         return;
     }
@@ -386,7 +386,8 @@ static void render_wifi_setup(void) {
     s.loadFont(FONT_TITLE);
     s.setTextDatum(lgfx::middle_center);
     s.setTextColor(c888(p.text));
-    s.drawString("Back", 292, 23);
+    if (g_app.net_ui != NET_UI_CHOOSE)
+        s.drawString("Back", 292, 23);
 
     if (g_app.net_ui == NET_UI_CHOOSE) {
         s.drawString("Connect to", LCD_W / 2, 58);
