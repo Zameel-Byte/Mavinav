@@ -386,7 +386,7 @@ static void render_wifi_setup(void) {
     s.loadFont(FONT_TITLE);
     s.setTextDatum(lgfx::middle_center);
     s.setTextColor(c888(p.text));
-    if (g_app.net_ui != NET_UI_CHOOSE)
+    if (g_app.net_ui != NET_UI_CHOOSE && g_app.net_ui != NET_UI_WIFI_LIST)
         s.drawString("Back", 292, 23);
 
     if (g_app.net_ui == NET_UI_CHOOSE) {
