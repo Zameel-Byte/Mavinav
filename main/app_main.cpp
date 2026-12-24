@@ -45,6 +45,7 @@ static void save_prefs(void) {
     nvs_set_u8(h, "night", g_app.night);
     nvs_set_u8(h, "touch", g_app.touch_enabled);
     nvs_set_u8(h, "full", g_app.full_screen);
+    nvs_set_u8(h, "prefs_ver", 1);
     nvs_commit(h);
     nvs_close(h);
 }
@@ -132,14 +133,21 @@ extern "C" void app_main(void) {
         nvs_flash_erase();
         nvs_flash_init();
     }
-    g_app.full_screen = true;   // defaults; saved settings override
+    g_app.touch_enabled = true;
+    g_app.full_screen = false;  // defaults; saved settings override
     nvs_handle_t h;
     if (nvs_open("mavinav", NVS_READONLY, &h) == ESP_OK) {
         uint8_t v = 0;
+        bool migrate_defaults = nvs_get_u8(h, "prefs_ver", &v) != ESP_OK || v < 1;
         if (nvs_get_u8(h, "night", &v) == ESP_OK) g_app.night = v;
         if (nvs_get_u8(h, "touch", &v) == ESP_OK) g_app.touch_enabled = v;
         if (nvs_get_u8(h, "full", &v) == ESP_OK) g_app.full_screen = v;
         nvs_close(h);
+        if (migrate_defaults) {
+            g_app.touch_enabled = true;
+            g_app.full_screen = false;
+            save_prefs();
+        }
     }
     g_app.rotation = 1;
     ESP_LOGI(TAG, "MaviNav starting, free PSRAM %u KB", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) >> 10));
