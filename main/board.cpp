@@ -1081,7 +1081,7 @@ static void touch_poll(void) {
 }
 
 // ---- BOOT button -----------------------------------------------------------------------------
-// Single press = day/night, quick double press = touch on/off, hold 1 s = demo.
+// Single press = Android Auto Back, quick double press = Android Auto Home, hold 1 s = demo.
 // A single press waits 350 ms for a possible second press, so the two never both fire.
 static void button_poll(void) {
     static bool was_down, held, pending;
@@ -1093,7 +1093,8 @@ static void button_poll(void) {
     if (!down && was_down && !held && now - t_down > 30) {
         if (pending && now - t_release < 350) {
             pending = false;
-            app_toggle_touch("BOOT double press");
+            aap_send_key(3, true);
+            aap_send_key(3, false);
         } else {
             pending = true;
             t_release = now;
@@ -1101,7 +1102,8 @@ static void button_poll(void) {
     }
     if (pending && !down && now - t_release >= 350) {
         pending = false;
-        app_toggle_night("BOOT");
+        aap_send_key(4, true);
+        aap_send_key(4, false);
     }
     was_down = down;
 }

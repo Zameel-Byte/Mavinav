@@ -124,6 +124,7 @@ void net_back_to_choose(void);
 // aap.cpp
 void aap_start(void);
 void aap_send_night(bool night);
+void aap_send_key(int keycode, bool down);
 void aap_send_video_ack(void);
 void aap_queue_video_ack(void);  // same, sent from a helper task (used by the decoder)
 void aap_request_keyframe(void);

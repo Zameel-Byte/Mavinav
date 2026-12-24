@@ -61,7 +61,7 @@ menu "MaviNav (Android Auto minimap)"
 
     config AAM_MOTORCYCLE
         bool "Claim a motorcycle (no mic announced; Maps then needs two-wheeler directions)"
-        default n
+        default y
 
     config AAM_SPEECH_AUDIO
         bool "Announce a speech audio sink (navigation voice is then sent to the board and dropped)"

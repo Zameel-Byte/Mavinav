@@ -357,6 +357,22 @@ void aap_send_touch(int action, int x, int y) {
     send_pb(CH_INPUT, 0x8001, &w);
 }
 
+void aap_send_key(int keycode, bool down) {
+    if (!s_alive || g_app.stage < STAGE_VIDEO) return;
+    uint8_t kb[24], eb[32], b[48]; pb_w key, event, report;
+    pb_init(&key, kb, sizeof kb);
+    pb_varint(&key, 1, keycode);
+    pb_bool(&key, 2, down);
+    pb_varint(&key, 3, 0);
+    pb_bool(&key, 4, false);
+    pb_init(&event, eb, sizeof eb);
+    pb_msg(&event, 1, &key);
+    pb_init(&report, b, sizeof b);
+    pb_varint(&report, 1, (uint64_t)esp_timer_get_time() * 1000);
+    pb_msg(&report, 4, &event);
+    send_pb(CH_INPUT, 0x8001, &report);
+}
+
 void aap_send_video_ack(void) {
     if (!s_alive) return;
     uint8_t b[16]; pb_w w; pb_init(&w, b, sizeof b);
@@ -469,7 +485,7 @@ static void send_service_discovery_response(void) {
     // InputSourceService.proto: keycodes packed, TouchScreen{width, height, type}.
     pb_init(&y, b, sizeof b); pb_varint(&y, 1, 800); pb_varint(&y, 2, 480); pb_varint(&y, 3, 1);  // CAPACITIVE
     pb_init(&x, a, sizeof a);
-    static const uint8_t keys[] = { 4, 19, 20, 21, 22, 23, 84, 85, 87, 88 };
+    static const uint8_t keys[] = { 3, 4, 19, 20, 21, 22, 23, 84, 85, 87, 88 };
     pb_bytes(&x, 1, keys, sizeof keys);  // packed varints (all < 128)
     pb_msg(&x, 2, &y);
     pb_init(&z, c, sizeof c); pb_varint(&z, 1, CH_INPUT); pb_msg(&z, 4, &x);
