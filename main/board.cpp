@@ -138,6 +138,7 @@ static const palette PAL_DAY = { 0xF4F7FB, 0xE2EBF7, 0xFFFFFF, 0x23304A, 0x8592A
 static const palette PAL_NIGHT = { 0x10192B, 0x1B2740, 0x1F2D47, 0xE6EBF5, 0x8C9AB5, 0x7AA7FF, 0x6FD3A5, 0xF28B82, 0xFF8A80, 0x344463 };
 static const palette &pal(void) { return g_app.night ? PAL_NIGHT : PAL_DAY; }
 static uint32_t c888(uint32_t v) { return lgfx::color888(v >> 16, (v >> 8) & 255, v & 255); }
+static uint16_t *s_ui_buf;
 
 static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 static float ease_out_cubic(float t) { t = 1 - t; return 1 - t * t * t; }
@@ -170,13 +171,47 @@ static void fill_gradient(uint16_t *buf, uint32_t top, uint32_t bottom) {
     }
 }
 
+static uint16_t *s_gradient[2];
+
+static void init_gradient_cache(void) {
+    const palette *palettes[2] = { &PAL_DAY, &PAL_NIGHT };
+    for (int i = 0; i < 2; i++) {
+        s_gradient[i] = (uint16_t *)heap_caps_malloc(LCD_W * LCD_H * 2, MALLOC_CAP_SPIRAM);
+        assert(s_gradient[i]);
+        fill_gradient(s_gradient[i], palettes[i]->bg0, palettes[i]->bg1);
+    }
+}
+
+static void copy_gradient(bool night) {
+    int idx = night ? 1 : 0;
+    if (!s_gradient[idx]) {
+        s_gradient[idx] = (uint16_t *)heap_caps_malloc(LCD_W * LCD_H * 2, MALLOC_CAP_SPIRAM);
+        assert(s_gradient[idx]);
+        const palette &p = night ? PAL_NIGHT : PAL_DAY;
+        fill_gradient(s_gradient[idx], p.bg0, p.bg1);
+    }
+    memcpy(s_ui_buf, s_gradient[idx], LCD_W * LCD_H * 2);
+}
+
 // Anti-aliased arc of thickness th (round ends) from angle a0 to a1, degrees, 0 = up, clockwise.
 static void smooth_arc(LGFX_Sprite &s, int cx, int cy, float r, float th, float a0, float a1, uint32_t color) {
+    static bool arc_table_ready;
+    static float arc_sin[73], arc_cos[73];
+    if (!arc_table_ready) {
+        for (int i = 0; i <= 72; i++) {
+            float a = i * 5 * (float)M_PI / 180;
+            arc_sin[i] = sinf(a);
+            arc_cos[i] = cosf(a);
+        }
+        arc_table_ready = true;
+    }
     int n = (int)((a1 - a0) / 5) + 1;
     float px = 0, py = 0;
     for (int i = 0; i <= n; i++) {
         float a = (a0 + (a1 - a0) * i / n) * (float)M_PI / 180;
-        float x = cx + r * sinf(a), y = cy - r * cosf(a);
+        int ti = (int)(a / ((float)M_PI / 36) + 0.5f);
+        float x = cx + r * (ti <= 72 ? arc_sin[ti] : sinf(a));
+        float y = cy - r * (ti <= 72 ? arc_cos[ti] : cosf(a));
         if (i) s.drawWideLine(px, py, x, y, th / 2, c888(color));
         px = x; py = y;
     }
@@ -184,7 +219,6 @@ static void smooth_arc(LGFX_Sprite &s, int cx, int cy, float r, float th, float 
 
 // ---- status screen (rendered off-screen, pushed whole: no visible redraw) ------------------
 static LGFX_Sprite s_ui(&lcd);
-static uint16_t *s_ui_buf;
 
 static void text_mavinav(LGFX_Sprite &s, const uint8_t *font, int x, int y, uint32_t mini, uint32_t nav, bool center) {
     s.loadFont(font);
@@ -382,8 +416,7 @@ static void append_qr_escaped(char *out, size_t cap, const char *text) {
 static void render_wifi_setup(void) {
     const palette &p = pal();
     LGFX_Sprite &s = s_ui;
-    s.fillScreen(c888(p.bg0));
-    fill_gradient(s_ui_buf, p.bg0, p.bg1);
+    copy_gradient(g_app.night);
     text_mavinav(s, FONT_HEAD, 18, 28, p.text, p.accent, false);
     s.loadFont(FONT_TITLE);
     s.setTextDatum(lgfx::middle_center);
@@ -517,8 +550,7 @@ static void render_status(void) {
     }
     const palette &p = pal();
     LGFX_Sprite &s = s_ui;
-    s.fillScreen(c888(p.bg0));
-    fill_gradient(s_ui_buf, p.bg0, p.bg1);
+    copy_gradient(g_app.night);
     text_mavinav(s, FONT_HEAD, 18, 28, p.text, p.accent, false);
     s.loadFont(FONT_SMALL);
     s.setTextDatum(lgfx::middle_center);
@@ -655,9 +687,9 @@ static void render_toast(void) {
 static inline uint16_t blend565s(uint16_t dst, uint16_t src, int a) {  // both byte-swapped
     dst = (dst >> 8) | (dst << 8);
     src = (src >> 8) | (src << 8);
-    int r = ((dst >> 11) * (255 - a) + (src >> 11) * a) / 255;
-    int g = (((dst >> 5) & 63) * (255 - a) + ((src >> 5) & 63) * a) / 255;
-    int b = ((dst & 31) * (255 - a) + (src & 31) * a) / 255;
+    int r = ((dst >> 11) * (255 - a) + (src >> 11) * a + 127) >> 8;
+    int g = (((dst >> 5) & 63) * (255 - a) + ((src >> 5) & 63) * a + 127) >> 8;
+    int b = ((dst & 31) * (255 - a) + (src & 31) * a + 127) >> 8;
     uint16_t v = (r << 11) | (g << 5) | b;
     return (v >> 8) | (v << 8);
 }
@@ -1133,6 +1165,7 @@ void board_init(void) {
     assert(s_ui_buf);
     s_ui.setColorDepth(16);
     s_ui.setBuffer(s_ui_buf, LCD_W, LCD_H, 16);
+    init_gradient_cache();
     for (int i = 0; i < 2; i++) {
         s_strip[i] = (uint16_t *)heap_caps_malloc(LCD_W * STRIP_LINES * 2, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
         assert(s_strip[i]);
